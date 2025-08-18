@@ -45,7 +45,13 @@ python main.py
 3. Use the navigation commands.
 
 # Position-Specific Analysis
-The system evaluates a player's fit for a position with a weighting system. The system does not take age, your team's structure/tactics, personality, or intangibles (professionalism, adaptability, etc.) into account. It only takes player attributes, applies weights, bonuses, and penalties, and returns a grading and a report.
+The system evaluates a player's fit for a position with a weighting system. The system does not take age, your team's structure/tactics, personality, or intangibles (professionalism, adaptability, etc.) into account. It only takes player attributes, applies weights, bonuses, and penalties, and returns a grading and a report. 
+
+Please note that the weights, constraints, and bonuses are all fit for my standard of football. Therefore, I've tried to make it easy for anyone to adjust the code to their likings: all you need to do is go into the positions function and adjust the numbers under each position.
+
+HOWEVER: the weights need to add up to 1 individually. For example: The weights (multipliers) you set for fb_technical_weights has to add up to 1, and so do the weights in fb_mental_weights, and so on.
+
+This isn't the case for bonus multipliers, you may change them freely.
 
 # Contributing
 Feel free to contribute by:
