@@ -12,6 +12,31 @@ client=Groq(api_key=api_key)
 def clear_screen():
     os.system('cls' if os.name=='nt' else 'clear')
 
+def show_all_attributes(attribute_list,player_attributes):
+    clear_screen()
+    print("="*60)
+    print("ALL ATTRIBUTES - CURRENT VALUES")
+    print("="*60)
+    
+    categories={
+        "TECHNICAL": ["Corners", "Crossing", "Dribbling", "Finishing", "First Touch",
+                     "Free Kick Taking", "Heading", "Long Shots", "Marking", "Passing",
+                     "Penalty Taking", "Tackling", "Technique"],
+        "MENTAL": ["Aggression", "Anticipation", "Bravery", "Composure", "Concentration",
+                  "Decisions", "Determination", "Flair", "Off The Ball", "Positioning",
+                  "Teamwork", "Vision", "Work Rate"],
+        "PHYSICAL": ["Acceleration", "Agility", "Balance", "Jumping Reach", "Pace", 
+                    "Stamina", "Strength"]
+    }
+
+    for category,attrs in categories.items():
+        print(f"\n{category}:")
+        print("-"*20)
+        for attr in attrs:
+            if attr in attribute_list:
+                index=attribute_list.index(attr)+1
+                value=player_attributes.get(attr,"Not Set")
+                print(f"{index:2d}. {attr:<20}:{value}")
 
 def attributes():
     player_attributes={}
@@ -29,16 +54,102 @@ def attributes():
         "Acceleration","Agility","Balance","Jumping Reach","Pace","Stamina",
         "Strength"
     ]
-    for name in attribute_list:
-        while True:
-            value=input(f"{name}: ")
-            if value.isnumeric():
-                player_attributes[name]=int(value)
-                break
-            else:
-                print("Invalid input. Enter a number.")
+
+    current_index=0
+    total_attributes=len(attribute_list)
+
+    while current_index<total_attributes:
+        current_attr=attribute_list[current_index]
+        clear_screen()
+
+        print("-"*60)
+        print("Navigation Commands:")
+        print("Enter a number (1-20) as the attribute value.")
+        print("Type 'b' to go to previous attribute.")
+        print("Type 'edit [attribute number]' to jump to a specific attribute.")
+        print("Type 'l' to see all current values.")
+        print("Type 'q' to exit.")
+
+        print("="*60)
+        print(f"ATTRIBUTE INPUT - Progress: {current_index}/{total_attributes}")
+        print("="*60)
+
+        if current_index>0:
+            print("Completed Attributes: ")
+            print("-"*40)
+            for i in range(current_index):
+                attr=attribute_list[i]
+                value=player_attributes.get(attr,"N/A")
+                print(f"{i+1:2d}. {attr:<20}: {value}")
+        print()
+
+        current_value=player_attributes.get(current_attr,"Not Set")
+        print(f"Current Attribute: {current_attr}")
+        print(f"Current Value: {current_value}")
+        print()
+
+        user_input=input(f"{current_attr}: ").strip().lower()
+        print()
+
+        if user_input=='q':
+            print("Exiting attribute input...")
+            return None
         
-    return player_attributes
+        elif user_input=='b':
+            if current_index>0:
+                current_index-=1
+            else:
+                print("Currently on the first attribute, cannot go back.")
+                input("Press Enter to continue.")
+            continue
+
+        elif user_input=='l':
+            show_all_attributes(attribute_list,player_attributes)
+            input("Press Enter to continue.")
+            continue
+
+        elif user_input.startswith('edit '):
+            try:
+                edit_num=int(user_input.split()[1])
+                if 1<=edit_num<=total_attributes:
+                    current_index=edit_num-1
+                else:
+                    print(f"Invalid attribute number.")
+                    input("Press Enter to continue.")
+            except(ValueError,IndexError):
+                print("Invalid edit command. Use 'edit [number]' (e.g., 'edit 5'.)")
+                input("Press Enter to continue.")
+            continue
+
+        elif user_input.isdigit():
+            value=int(user_input)
+            if 1<=value<=20:
+                player_attributes[current_attr]=value
+                current_index+=1
+            else:
+                print("Please enter a value between 1 and 20.")
+                input("Press Enter to continue.")
+        else:
+            print("Invalid input. Enter a number (1-20) or use navigation commands.")
+            input("Press Enter to continue.")
+
+    clear_screen()
+    print("="*60)
+    print("Attribute input complete!")
+    print("-"*60)
+    show_all_attributes(attribute_list,player_attributes)
+
+    while True:
+        confirm=input("Are you satisfied with these values (y/n/edit): ").strip().lower()
+        if confirm =='y':
+            return player_attributes
+        elif confirm=='n':
+            return None
+        elif confirm =='edit':
+            current_index=0
+            break
+        else:
+            print("Please enter 'y', 'n', or 'edit'.")
 
 def position_constraints(player_attributes,position):
     constraints={
@@ -591,11 +702,17 @@ Top 3 Positions: {', '.join(grading['top_3_positions'])}
 Worst Position: {grading['worst_position']}
 
 Write a detailed scouting report:
-- Be very honest, if the player is bad, say in no uncertain terms that he is.
+- Be brutally honest, if the player is bad, say in no uncertain terms that he is.
 - Highlight technical, mental, and physical qualities
 - Be realistic, avoid exaggeration.
+- Prioritize the player's position of origin: {grading['origin_position']}.
+- Do not comment on the player's worst position. Simply state that they would be unfit to play in that profile.
+- Point out any unconventional or surprising positions the player might succeed in with phrases like but are not limited to "Despite originally being a midfielder".
 - Suggest ideal roles and tactical fits.
-- Write it in 3-4 paragraphs.
+- Do not use numbers except to mention formations.
+- Do not mention age
+- Write it in 2-3 paragraphs.
+- Use he/him pronouns.
 """
 
     try:
@@ -640,8 +757,9 @@ def main():
             marker=" <- Primary" if pos==position_map[position][0] else ""
             print(f"{pos:<20}:{rating:5.1f} ({grade}) {marker}")
 
-        scouting_report=report(grading_result)
-        print(scouting_report)
+        grading_result=grading(player_attributes)
+        grading_result["origin_position"]=position
+        print(report(grading_result))
 
 
 if __name__=="__main__":
