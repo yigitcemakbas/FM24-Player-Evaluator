@@ -2,7 +2,7 @@
 ![Python](https://img.shields.io/badge/python-3.x-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 
-A comprehensive Python-based footballer evaluation tool that analyzes player attributes across multiple positions and generates professional scouting reports using AI.
+A Python tool to evaluate FM24 footballers across multiple positions and generate detailed AI-powered scouting reports.
 
 ## Features
 - Multi-Position Analysis: Evaluates player suitability for all positions.
@@ -45,11 +45,11 @@ python main.py
 3. Use the navigation commands.
 
 # Position-Specific Analysis
-The system evaluates a player's fit for a position with a weighting system. The system does not take age, your team's structure/tactics, personality, or intangibles (professionalism, adaptability, etc.) into account. It only takes player attributes, applies weights, bonuses, and penalties, and returns a grading and a report. 
+The system evaluates a player’s fit for a position using a weighting system. It focuses solely on player attributes, ignoring age, team tactics, personality, and intangibles like professionalism or adaptability. It only takes player attributes, applies weights, bonuses, and penalties, and returns a grading and a report. 
 
-Please note that the weights, constraints, and bonuses are all fit for my standard of football. Therefore, I've tried to make it easy for anyone to adjust the code to their likings: all you need to do is go into the positions function and adjust the numbers under each position.
+Please note that the weights, constraints, and bonuses are all fit for my personal standard of football. Therefore, I've tried to make it easy for anyone to adjust the code to their likings: all you need to do is go into the positions function and adjust the numbers under each position.
 
-HOWEVER: the weights need to add up to 1 individually. For example: The weights (multipliers) you set for fb_technical_weights has to add up to 1, and so do the weights in fb_mental_weights, and so on.
+HOWEVER: the weights need to add up to 1 per category. For example: The weights (multipliers) you set for fb_technical_weights has to add up to 1, and so do the weights in fb_mental_weights, and so on.
 
 This isn't the case for bonus multipliers, you may change them freely.
 
